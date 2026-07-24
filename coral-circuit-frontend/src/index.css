@@ -1,0 +1,138 @@
+/* ============================================
+   CORAL CIRCUIT — GLOBAL STYLES & DESIGN TOKENS
+   ============================================ */
+
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  /* Ocean Palette */
+  --ocean-abyss: hsl(215, 55%, 6%);
+  --ocean-deep: hsl(210, 58%, 10%);
+  --ocean-mid: hsl(200, 52%, 18%);
+  --ocean-surface: hsl(195, 48%, 32%);
+  --ocean-light: hsl(192, 45%, 45%);
+
+  /* Accent Colors */
+  --coral-accent: hsl(16, 85%, 58%);
+  --coral-warm: hsl(24, 80%, 55%);
+  --electric-cyan: hsl(185, 100%, 55%);
+  --electric-glow: hsl(185, 100%, 65%);
+  --bioluminescent: hsl(165, 80%, 50%);
+
+  /* Neutral */
+  --white: hsl(0, 0%, 100%);
+  --white-90: hsla(0, 0%, 100%, 0.9);
+  --white-70: hsla(0, 0%, 100%, 0.7);
+  --white-50: hsla(0, 0%, 100%, 0.5);
+  --white-30: hsla(0, 0%, 100%, 0.3);
+  --white-15: hsla(0, 0%, 100%, 0.15);
+  --white-08: hsla(0, 0%, 100%, 0.08);
+  --white-04: hsla(0, 0%, 100%, 0.04);
+
+  /* Glassmorphism */
+  --glass-bg: rgba(10, 22, 40, 0.55);
+  --glass-bg-strong: rgba(10, 22, 40, 0.75);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --glass-border-bright: rgba(255, 255, 255, 0.18);
+  --glass-blur: 20px;
+
+  /* Typography */
+  --font-display: 'Outfit', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+
+  /* Spacing */
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2rem;
+  --space-2xl: 3rem;
+  --space-3xl: 4rem;
+  --space-4xl: 6rem;
+
+  /* Radius */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-full: 9999px;
+
+  /* Transitions */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --duration-fast: 200ms;
+  --duration-normal: 400ms;
+  --duration-slow: 700ms;
+
+  /* Shadows */
+  --shadow-glow-cyan: 0 0 30px rgba(0, 220, 220, 0.15), 0 0 60px rgba(0, 220, 220, 0.08);
+  --shadow-glow-coral: 0 0 30px rgba(230, 120, 60, 0.2), 0 0 60px rgba(230, 120, 60, 0.1);
+  --shadow-elevated: 0 8px 32px rgba(0, 0, 0, 0.4), 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+html {
+  scroll-behavior: auto; /* We handle scroll manually for the animation */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  font-family: var(--font-body);
+  background: var(--ocean-abyss);
+  color: var(--white-90);
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display);
+  line-height: 1.15;
+  font-weight: 700;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font-family: var(--font-body);
+  border: none;
+  cursor: pointer;
+  background: none;
+  color: inherit;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+/* Scrollbar Styling */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--ocean-abyss);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--ocean-mid);
+  border-radius: var(--radius-full);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--ocean-surface);
+}
+
+/* Selection */
+::selection {
+  background: rgba(0, 220, 220, 0.3);
+  color: var(--white);
+}
