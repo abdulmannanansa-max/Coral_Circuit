@@ -374,10 +374,12 @@ export default function App() {
         </div>
         <ul className="nav-links">
           <li><a href="#how-it-works">How It Works</a></li>
-          <li><a href="#adopt">Adopt</a></li>
-          <li><a href="#impact">Impact</a></li>
-          <li><a href="#learn">Learn</a></li>
-          <li><a href="#adopt" className="nav-cta">Adopt a Reef</a></li>
+          <li><Link to="/adopt">Adopt</Link></li>
+          <li><Link to="/impact-trail">Impact</Link></li>
+          <li><Link to="/get-involved">Get Involved</Link></li>
+          <li><Link to="/learn">Learn</Link></li>
+          <li><Link to="/about">About</Link></li>
+          <li><Link to="/adopt" className="nav-cta">Adopt a Reef</Link></li>
         </ul>
       </nav>
 
