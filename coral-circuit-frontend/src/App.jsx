@@ -1,5 +1,24 @@
-import { useState, useEffect, useRef, useCallback } from 'react'
+import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
+import { Link } from 'react-router-dom'
 import './App.css'
+
+/* ──────────────────────────────────────────
+   DEEP SEA BACKGROUND CONFIGURATION
+   ────────────────────────────────────────── */
+const RAYS = [
+  { left: 18, rot: -10, duration: 52, delay: 0 },
+  { left: 54, rot: 7, duration: 58, delay: -26 },
+]
+
+const TENDRILS = [
+  { rot: -24, height: 80, duration: 8, delay: -1 },
+  { rot: -8, height: 110, duration: 9.5, delay: -3 },
+  { rot: 8, height: 95, duration: 8.8, delay: -2 },
+  { rot: 24, height: 120, duration: 9, delay: -4.5 },
+]
+
+const RING_COUNT = 3
+const SNOW_COUNT = 22
 
 /* ──────────────────────────────────────────
    FRAME CONFIGURATION
@@ -79,7 +98,7 @@ const CHECKPOINTS = [
     position: 'right',
     icon: '🪸',
     label: 'Reef Node',
-    title: 'NeuroBiorock Scaffold',
+    title: 'Biorock Scaffold',
     desc: 'Low-voltage current crystallizes dissolved minerals onto steel frames — 3–5× faster coral skeleton growth versus unassisted recovery.',
   },
 ]
@@ -162,6 +181,22 @@ export default function App() {
   const uspInView = useInView(uspRef)
   const ctaInView = useInView(ctaRef)
 
+  /* ── Deep Sea Marine Snow Particles ── */
+  const marineSnow = useMemo(
+    () =>
+      Array.from({ length: SNOW_COUNT }, (_, i) => ({
+        id: i,
+        left: Math.random() * 100,
+        size: 1 + Math.random() * 1.8,
+        duration: 24 + Math.random() * 22,
+        delay: -Math.random() * 40,
+        opacity: 0.12 + Math.random() * 0.33,
+        dx: Math.random() * 50 - 25,
+        color: Math.random() > 0.6 ? 'rgba(143,185,201,0.9)' : 'rgba(234,244,242,0.9)',
+      })),
+    []
+  )
+
   /* ── Preload all frames ── */
   useEffect(() => {
     let loaded = 0
@@ -219,15 +254,20 @@ export default function App() {
   const resizeCanvas = useCallback(() => {
     const canvas = canvasRef.current
     if (!canvas) return
-    const dpr = 1 // use 1 for performance with 630 frames
+    const dpr = Math.min(window.devicePixelRatio || 1, 2)
     const w = window.innerWidth
     const h = window.innerHeight
-    if (canvasSizeRef.current.w === w && canvasSizeRef.current.h === h) return
+    if (
+      canvasSizeRef.current.w === w &&
+      canvasSizeRef.current.h === h &&
+      canvasSizeRef.current.dpr === dpr
+    )
+      return
     canvas.width = w * dpr
     canvas.height = h * dpr
     canvas.style.width = w + 'px'
     canvas.style.height = h + 'px'
-    canvasSizeRef.current = { w, h }
+    canvasSizeRef.current = { w, h, dpr }
     // Re-draw current frame at new size
     drawFrame(currentFrameRef.current)
   }, [drawFrame])
@@ -392,6 +432,75 @@ export default function App() {
          ══════════════════════════════════ */}
       <div className="content-sections">
 
+        {/* ── Deep-Sea Light Rays ── */}
+        <div className="dsb-rays-layer" aria-hidden="true">
+          {RAYS.map((r, i) => (
+            <div
+              key={i}
+              className="dsb-ray"
+              style={{
+                left: `${r.left}%`,
+                transform: `rotate(${r.rot}deg)`,
+                '--rot': `${r.rot}deg`,
+                animation: `dsbRayDrift ${r.duration}s ease-in-out ${r.delay}s infinite alternate`,
+              }}
+            />
+          ))}
+        </div>
+
+        {/* ── Marine Snow Drift ── */}
+        <div className="dsb-particles-layer" aria-hidden="true">
+          {marineSnow.map((p) => (
+            <div
+              key={p.id}
+              className="dsb-snow"
+              style={{
+                left: `${p.left}%`,
+                width: `${p.size}px`,
+                height: `${p.size}px`,
+                background: p.color,
+                '--o': p.opacity,
+                '--dx': `${p.dx}px`,
+                animation: `dsbSnow ${p.duration}s linear ${p.delay}s infinite`,
+              }}
+            />
+          ))}
+        </div>
+
+        {/* ── Dark Vignette ── */}
+        <div className="dsb-vignette" aria-hidden="true" />
+
+        {/* ── Bioluminescent Glow Stage Layer ── */}
+        <div className="dsb-glow-layer" aria-hidden="true">
+          <div className="dsb-pulse-wrap">
+            <div className="dsb-outer-glow" />
+            <div className="dsb-core-glow" />
+          </div>
+
+          {Array.from({ length: RING_COUNT }, (_, i) => (
+            <div
+              key={i}
+              className="dsb-ring"
+              style={{
+                animation: `dsbRing 7.2s ease-out ${-(i * 2.4)}s infinite`,
+              }}
+            />
+          ))}
+
+          {TENDRILS.map((t, i) => (
+            <div
+              key={i}
+              className="dsb-tendril"
+              style={{
+                height: `${t.height}px`,
+                transform: `translateX(-50%) rotate(${t.rot}deg)`,
+                '--base-rot': `${t.rot}deg`,
+                animation: `dsbSway ${t.duration}s ease-in-out ${t.delay}s infinite alternate`,
+              }}
+            />
+          ))}
+        </div>
+
         {/* ── Floating Bubbles Background ── */}
         <div className="bubbles-container" aria-hidden="true">
           {Array.from({ length: 18 }).map((_, i) => (
@@ -419,33 +528,39 @@ export default function App() {
           <div className={`reveal ${statsInView ? 'in-view' : ''}`}>
             <div className="stats-header">
               <div className="section-badge">
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="3" fill="var(--electric-cyan)"/><circle cx="8" cy="8" r="6" stroke="var(--electric-cyan)" strokeWidth="1" opacity="0.4"/><circle cx="8" cy="8" r="8" stroke="var(--electric-cyan)" strokeWidth="0.5" opacity="0.2"/></svg>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="3" fill="var(--electric-cyan)" /><circle cx="8" cy="8" r="6" stroke="var(--electric-cyan)" strokeWidth="1" opacity="0.4" /><circle cx="8" cy="8" r="8" stroke="var(--electric-cyan)" strokeWidth="0.5" opacity="0.2" /></svg>
                 <span>Live Impact</span>
               </div>
-              <h2>The <span className="gradient-text">Reef Pulse</span></h2>
-              <p>Real impact, measured in real time — not promises.</p>
+              <h2>The <span className="gradient-text">Coral Circuit</span></h2>
+              <p>Real impact, measured in real time, not promises.</p>
             </div>
             <div className="stats-grid">
               {[
-                { target: 5, suffix: '×', label: 'Faster coral growth', icon: (
-                  <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
-                    <path d="M16 4 L20 12 L28 14 L22 20 L24 28 L16 24 L8 28 L10 20 L4 14 L12 12 Z" stroke="var(--electric-cyan)" strokeWidth="1.5" fill="none" opacity="0.6"/>
-                    <path d="M16 10 L18 14 L22 15 L19 18 L20 22 L16 20 L12 22 L13 18 L10 15 L14 14 Z" fill="var(--electric-cyan)" opacity="0.3"/>
-                  </svg>
-                )},
-                { target: 24, suffix: '/7', label: 'Live monitoring', icon: (
-                  <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
-                    <circle cx="16" cy="16" r="10" stroke="var(--electric-cyan)" strokeWidth="1.5" opacity="0.4"/>
-                    <polyline points="8,16 12,16 14,10 18,22 20,16 24,16" stroke="var(--electric-cyan)" strokeWidth="1.5" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
-                  </svg>
-                )},
-                { target: 100, suffix: '%', label: 'Renewable powered', icon: (
-                  <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
-                    <circle cx="16" cy="16" r="10" stroke="var(--bioluminescent)" strokeWidth="1.5" opacity="0.4"/>
-                    <path d="M16 6 L16 10 M26 16 L22 16 M16 26 L16 22 M6 16 L10 16" stroke="var(--bioluminescent)" strokeWidth="1.5" strokeLinecap="round"/>
-                    <circle cx="16" cy="16" r="4" stroke="var(--bioluminescent)" strokeWidth="1.5" fill="none"/>
-                  </svg>
-                )},
+                {
+                  target: 5, suffix: '×', label: 'Faster coral growth', icon: (
+                    <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                      <path d="M16 4 L20 12 L28 14 L22 20 L24 28 L16 24 L8 28 L10 20 L4 14 L12 12 Z" stroke="var(--electric-cyan)" strokeWidth="1.5" fill="none" opacity="0.6" />
+                      <path d="M16 10 L18 14 L22 15 L19 18 L20 22 L16 20 L12 22 L13 18 L10 15 L14 14 Z" fill="var(--electric-cyan)" opacity="0.3" />
+                    </svg>
+                  )
+                },
+                {
+                  target: 24, suffix: '/7', label: 'Live monitoring', icon: (
+                    <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                      <circle cx="16" cy="16" r="10" stroke="var(--electric-cyan)" strokeWidth="1.5" opacity="0.4" />
+                      <polyline points="8,16 12,16 14,10 18,22 20,16 24,16" stroke="var(--electric-cyan)" strokeWidth="1.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  )
+                },
+                {
+                  target: 100, suffix: '%', label: 'Renewable powered', icon: (
+                    <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                      <circle cx="16" cy="16" r="10" stroke="var(--bioluminescent)" strokeWidth="1.5" opacity="0.4" />
+                      <path d="M16 6 L16 10 M26 16 L22 16 M16 26 L16 22 M6 16 L10 16" stroke="var(--bioluminescent)" strokeWidth="1.5" strokeLinecap="round" />
+                      <circle cx="16" cy="16" r="4" stroke="var(--bioluminescent)" strokeWidth="1.5" fill="none" />
+                    </svg>
+                  )
+                },
               ].map((stat, i) => (
                 <div className="stat-card" key={i}>
                   <div className="stat-pulse-ring" />
@@ -472,7 +587,7 @@ export default function App() {
           <div className={`reveal ${howInView ? 'in-view' : ''}`}>
             <div className="how-header">
               <div className="section-badge">
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 8h12M8 2v12" stroke="var(--coral-accent)" strokeWidth="1.5" strokeLinecap="round"/></svg>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 8h12M8 2v12" stroke="var(--coral-accent)" strokeWidth="1.5" strokeLinecap="round" /></svg>
                 <span>The Process</span>
               </div>
               <h2>How <span className="gradient-text">It Works</span></h2>
@@ -496,36 +611,36 @@ export default function App() {
               {[
                 {
                   num: '01', title: 'Adopt', color: 'cyan',
-                  desc: 'Choose a Reef Node — a real, org-owned NeuroBiorock unit deployed at an active reef site. Name it, claim it, make it yours.',
+                  desc: 'Choose a Reef Node, a real, org-owned Biorock unit deployed at an active reef site. Name it, claim it, make it yours.',
                   icon: (
                     <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
-                      <rect x="8" y="12" width="24" height="18" rx="3" stroke="var(--electric-cyan)" strokeWidth="1.5"/>
-                      <path d="M8 18h24" stroke="var(--electric-cyan)" strokeWidth="1" opacity="0.5"/>
-                      <circle cx="20" cy="25" r="3" stroke="var(--electric-cyan)" strokeWidth="1.5"/>
-                      <path d="M20 8v4" stroke="var(--electric-cyan)" strokeWidth="1.5" strokeLinecap="round"/>
-                      <path d="M14 10l6-2 6 2" stroke="var(--electric-cyan)" strokeWidth="1" fill="none" opacity="0.6"/>
+                      <rect x="8" y="12" width="24" height="18" rx="3" stroke="var(--electric-cyan)" strokeWidth="1.5" />
+                      <path d="M8 18h24" stroke="var(--electric-cyan)" strokeWidth="1" opacity="0.5" />
+                      <circle cx="20" cy="25" r="3" stroke="var(--electric-cyan)" strokeWidth="1.5" />
+                      <path d="M20 8v4" stroke="var(--electric-cyan)" strokeWidth="1.5" strokeLinecap="round" />
+                      <path d="M14 10l6-2 6 2" stroke="var(--electric-cyan)" strokeWidth="1" fill="none" opacity="0.6" />
                     </svg>
                   ),
                 },
                 {
                   num: '02', title: 'Track', color: 'teal',
-                  desc: 'Watch your node\'s live dashboard: water chemistry, AI engine status, bioacoustic waveforms, and growth milestones — all in real time.',
+                  desc: 'Watch your node\'s live dashboard: water chemistry, AI engine status, bioacoustic waveforms, and growth milestones, all in real time.',
                   icon: (
                     <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
-                      <rect x="6" y="8" width="28" height="24" rx="3" stroke="var(--bioluminescent)" strokeWidth="1.5"/>
-                      <polyline points="10,28 15,20 19,24 24,14 30,18" stroke="var(--bioluminescent)" strokeWidth="1.5" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
-                      <circle cx="15" cy="20" r="2" fill="var(--bioluminescent)" opacity="0.4"/>
-                      <circle cx="24" cy="14" r="2" fill="var(--bioluminescent)" opacity="0.4"/>
+                      <rect x="6" y="8" width="28" height="24" rx="3" stroke="var(--bioluminescent)" strokeWidth="1.5" />
+                      <polyline points="10,28 15,20 19,24 24,14 30,18" stroke="var(--bioluminescent)" strokeWidth="1.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+                      <circle cx="15" cy="20" r="2" fill="var(--bioluminescent)" opacity="0.4" />
+                      <circle cx="24" cy="14" r="2" fill="var(--bioluminescent)" opacity="0.4" />
                     </svg>
                   ),
                 },
                 {
                   num: '03', title: 'Trust', color: 'coral',
-                  desc: 'The Impact Trail traces your money to every hardware component — scaffold materials, sensor array, AI compute, power unit. Radical transparency.',
+                  desc: 'The Impact Trail traces your money to every hardware component - scaffold materials, sensor array, AI compute, power unit. Radical transparency.',
                   icon: (
                     <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
-                      <path d="M20 6l4 8h8l-6 5 2 9-8-5-8 5 2-9-6-5h8z" stroke="var(--coral-accent)" strokeWidth="1.5" fill="none"/>
-                      <path d="M20 12l2 4h4l-3 2.5 1 4.5-4-2.5-4 2.5 1-4.5-3-2.5h4z" fill="var(--coral-accent)" opacity="0.2"/>
+                      <path d="M20 6l4 8h8l-6 5 2 9-8-5-8 5 2-9-6-5h8z" stroke="var(--coral-accent)" strokeWidth="1.5" fill="none" />
+                      <path d="M20 12l2 4h4l-3 2.5 1 4.5-4-2.5-4 2.5 1-4.5-3-2.5h4z" fill="var(--coral-accent)" opacity="0.2" />
                     </svg>
                   ),
                 },
@@ -568,7 +683,7 @@ export default function App() {
           <div className={`reveal ${tiersInView ? 'in-view' : ''}`}>
             <div className="tiers-header">
               <div className="section-badge">
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 1L15 5v6l-7 4-7-4V5z" stroke="var(--electric-cyan)" strokeWidth="1" fill="none"/></svg>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 1L15 5v6l-7 4-7-4V5z" stroke="var(--electric-cyan)" strokeWidth="1" fill="none" /></svg>
                 <span>Adoption Tiers</span>
               </div>
               <h2>Choose Your <span className="gradient-text">Impact</span></h2>
@@ -580,10 +695,10 @@ export default function App() {
                 <div className="tier-shine" />
                 <div className="tier-icon-wrap">
                   <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
-                    <circle cx="24" cy="24" r="16" stroke="var(--ocean-surface)" strokeWidth="1" opacity="0.3"/>
-                    <circle cx="24" cy="24" r="8" stroke="var(--ocean-surface)" strokeWidth="1.5"/>
-                    <circle cx="24" cy="24" r="3" fill="var(--ocean-surface)"/>
-                    <path d="M24 4v6M24 38v6M4 24h6M38 24h6" stroke="var(--ocean-surface)" strokeWidth="1" strokeLinecap="round" opacity="0.4"/>
+                    <circle cx="24" cy="24" r="16" stroke="var(--ocean-surface)" strokeWidth="1" opacity="0.3" />
+                    <circle cx="24" cy="24" r="8" stroke="var(--ocean-surface)" strokeWidth="1.5" />
+                    <circle cx="24" cy="24" r="3" fill="var(--ocean-surface)" />
+                    <path d="M24 4v6M24 38v6M4 24h6M38 24h6" stroke="var(--ocean-surface)" strokeWidth="1" strokeLinecap="round" opacity="0.4" />
                   </svg>
                 </div>
                 <h3>Name a Sensor Pod</h3>
@@ -596,7 +711,7 @@ export default function App() {
                 </ul>
                 <button className="tier-btn secondary" id="tier-sensor-btn">
                   Get Started
-                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10m-4-4l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10m-4-4l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
                 </button>
               </div>
 
@@ -606,9 +721,9 @@ export default function App() {
                 <div className="tier-badge">Most Popular</div>
                 <div className="tier-icon-wrap">
                   <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
-                    <path d="M24 8l3 6h6l-5 4 2 7-6-4-6 4 2-7-5-4h6z" stroke="var(--electric-cyan)" strokeWidth="1.5" fill="var(--electric-cyan)" fillOpacity="0.1"/>
-                    <circle cx="24" cy="24" r="18" stroke="var(--electric-cyan)" strokeWidth="0.5" strokeDasharray="4 3" opacity="0.3"/>
-                    <path d="M24 30v8M18 35l6 3 6-3" stroke="var(--electric-cyan)" strokeWidth="1" strokeLinecap="round" opacity="0.5"/>
+                    <path d="M24 8l3 6h6l-5 4 2 7-6-4-6 4 2-7-5-4h6z" stroke="var(--electric-cyan)" strokeWidth="1.5" fill="var(--electric-cyan)" fillOpacity="0.1" />
+                    <circle cx="24" cy="24" r="18" stroke="var(--electric-cyan)" strokeWidth="0.5" strokeDasharray="4 3" opacity="0.3" />
+                    <path d="M24 30v8M18 35l6 3 6-3" stroke="var(--electric-cyan)" strokeWidth="1" strokeLinecap="round" opacity="0.5" />
                   </svg>
                 </div>
                 <h3>Adopt a Reef Node</h3>
@@ -622,7 +737,7 @@ export default function App() {
                 </ul>
                 <button className="tier-btn primary" id="tier-node-btn">
                   Adopt Now
-                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10m-4-4l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10m-4-4l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
                 </button>
               </div>
 
@@ -631,10 +746,10 @@ export default function App() {
                 <div className="tier-shine" />
                 <div className="tier-icon-wrap">
                   <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
-                    <circle cx="24" cy="20" r="10" stroke="var(--coral-accent)" strokeWidth="1.5" fill="none"/>
-                    <path d="M19 26l-3 14h16l-3-14" stroke="var(--coral-accent)" strokeWidth="1" fill="none" opacity="0.5"/>
-                    <path d="M20 16l4-4 4 4" stroke="var(--coral-accent)" strokeWidth="1.5" strokeLinecap="round" fill="none"/>
-                    <line x1="24" y1="12" x2="24" y2="28" stroke="var(--coral-accent)" strokeWidth="1" opacity="0.3"/>
+                    <circle cx="24" cy="20" r="10" stroke="var(--coral-accent)" strokeWidth="1.5" fill="none" />
+                    <path d="M19 26l-3 14h16l-3-14" stroke="var(--coral-accent)" strokeWidth="1" fill="none" opacity="0.5" />
+                    <path d="M20 16l4-4 4 4" stroke="var(--coral-accent)" strokeWidth="1.5" strokeLinecap="round" fill="none" />
+                    <line x1="24" y1="12" x2="24" y2="28" stroke="var(--coral-accent)" strokeWidth="1" opacity="0.3" />
                   </svg>
                 </div>
                 <h3>Fund a Power Unit</h3>
@@ -648,7 +763,7 @@ export default function App() {
                 </ul>
                 <button className="tier-btn secondary" id="tier-power-btn">
                   Fund Now
-                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10m-4-4l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10m-4-4l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
                 </button>
               </div>
             </div>
@@ -665,8 +780,8 @@ export default function App() {
                   desc: 'Not a static certificate — real sensor telemetry you can check any time.',
                   icon: (
                     <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
-                      <polyline points="2,20 7,14 11,17 16,8 20,12 26,6" stroke="var(--electric-cyan)" strokeWidth="1.5" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
-                      <circle cx="16" cy="8" r="2" fill="var(--electric-cyan)" opacity="0.4"/>
+                      <polyline points="2,20 7,14 11,17 16,8 20,12 26,6" stroke="var(--electric-cyan)" strokeWidth="1.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+                      <circle cx="16" cy="8" r="2" fill="var(--electric-cyan)" opacity="0.4" />
                     </svg>
                   ),
                 },
@@ -675,9 +790,9 @@ export default function App() {
                   desc: 'No app download required. Fully browser-based, instant access.',
                   icon: (
                     <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
-                      <circle cx="14" cy="14" r="10" stroke="var(--bioluminescent)" strokeWidth="1.5"/>
-                      <path d="M14 4a10 10 0 0 1 0 20" stroke="var(--bioluminescent)" strokeWidth="1.5" strokeDasharray="3 2" opacity="0.5"/>
-                      <path d="M9 14h10M14 9v10" stroke="var(--bioluminescent)" strokeWidth="1" opacity="0.4"/>
+                      <circle cx="14" cy="14" r="10" stroke="var(--bioluminescent)" strokeWidth="1.5" />
+                      <path d="M14 4a10 10 0 0 1 0 20" stroke="var(--bioluminescent)" strokeWidth="1.5" strokeDasharray="3 2" opacity="0.5" />
+                      <path d="M9 14h10M14 9v10" stroke="var(--bioluminescent)" strokeWidth="1" opacity="0.4" />
                     </svg>
                   ),
                 },
@@ -686,8 +801,8 @@ export default function App() {
                   desc: 'Impact Trail maps every dollar to specific hardware components.',
                   icon: (
                     <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
-                      <path d="M14 4l10 6v8l-10 6-10-6V10z" stroke="var(--coral-accent)" strokeWidth="1.5" fill="none"/>
-                      <path d="M14 4v20M4 10l10 6 10-6" stroke="var(--coral-accent)" strokeWidth="0.8" opacity="0.4"/>
+                      <path d="M14 4l10 6v8l-10 6-10-6V10z" stroke="var(--coral-accent)" strokeWidth="1.5" fill="none" />
+                      <path d="M14 4v20M4 10l10 6 10-6" stroke="var(--coral-accent)" strokeWidth="0.8" opacity="0.4" />
                     </svg>
                   ),
                 },
@@ -696,8 +811,8 @@ export default function App() {
                   desc: 'Biorock is scientifically validated — not speculative. Underused at scale.',
                   icon: (
                     <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
-                      <path d="M14 2l3 6h6l-5 4 2 7-6-4-6 4 2-7-5-4h6z" stroke="var(--electric-glow)" strokeWidth="1.5" fill="none"/>
-                      <circle cx="14" cy="14" r="3" fill="var(--electric-glow)" opacity="0.2"/>
+                      <path d="M14 2l3 6h6l-5 4 2 7-6-4-6 4 2-7-5-4h6z" stroke="var(--electric-glow)" strokeWidth="1.5" fill="none" />
+                      <circle cx="14" cy="14" r="3" fill="var(--electric-glow)" opacity="0.2" />
                     </svg>
                   ),
                 },
@@ -718,23 +833,23 @@ export default function App() {
           <div className="cta-rings" aria-hidden="true">
             <svg viewBox="0 0 600 600" className="cta-ring-svg">
               <circle cx="300" cy="300" r="80" stroke="var(--electric-cyan)" strokeWidth="0.5" fill="none" opacity="0.15">
-                <animateTransform attributeName="transform" type="rotate" dur="20s" from="0 300 300" to="360 300 300" repeatCount="indefinite"/>
+                <animateTransform attributeName="transform" type="rotate" dur="20s" from="0 300 300" to="360 300 300" repeatCount="indefinite" />
               </circle>
               <circle cx="300" cy="300" r="140" stroke="var(--electric-cyan)" strokeWidth="0.5" fill="none" opacity="0.1" strokeDasharray="8 6">
-                <animateTransform attributeName="transform" type="rotate" dur="30s" from="360 300 300" to="0 300 300" repeatCount="indefinite"/>
+                <animateTransform attributeName="transform" type="rotate" dur="30s" from="360 300 300" to="0 300 300" repeatCount="indefinite" />
               </circle>
               <circle cx="300" cy="300" r="200" stroke="var(--coral-accent)" strokeWidth="0.5" fill="none" opacity="0.08" strokeDasharray="4 8">
-                <animateTransform attributeName="transform" type="rotate" dur="25s" from="0 300 300" to="360 300 300" repeatCount="indefinite"/>
+                <animateTransform attributeName="transform" type="rotate" dur="25s" from="0 300 300" to="360 300 300" repeatCount="indefinite" />
               </circle>
               <circle cx="300" cy="300" r="260" stroke="var(--bioluminescent)" strokeWidth="0.3" fill="none" opacity="0.05" strokeDasharray="2 10">
-                <animateTransform attributeName="transform" type="rotate" dur="35s" from="360 300 300" to="0 300 300" repeatCount="indefinite"/>
+                <animateTransform attributeName="transform" type="rotate" dur="35s" from="360 300 300" to="0 300 300" repeatCount="indefinite" />
               </circle>
             </svg>
           </div>
           <div className={`reveal ${ctaInView ? 'in-view' : ''}`}>
             <div className="cta-content">
               <div className="section-badge cta-badge">
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 1l2 5h5l-4 3 1.5 5L8 11 3.5 14 5 9 1 6h5z" fill="var(--coral-accent)"/></svg>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 1l2 5h5l-4 3 1.5 5L8 11 3.5 14 5 9 1 6h5z" fill="var(--coral-accent)" /></svg>
                 <span>Join the Movement</span>
               </div>
               <h2>Ready to Make a <span className="gradient-text">Real Difference</span>?</h2>
@@ -742,9 +857,10 @@ export default function App() {
               <div className="cta-buttons">
                 <button className="cta-btn-primary" id="final-cta-adopt">
                   <span>Adopt a Reef Node</span>
-                  <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M4 9h10m-4-4l4 4-4 4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                  <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M4 9h10m-4-4l4 4-4 4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
                 </button>
                 <button className="cta-btn-secondary" id="final-cta-learn">Learn More</button>
+                <Link to="/dashboard" className="cta-btn-secondary" id="final-cta-dashboard">Explore the Live Dashboard →</Link>
               </div>
             </div>
           </div>
@@ -761,13 +877,13 @@ export default function App() {
             <div className="footer-brand">
               <div className="footer-logo">
                 <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
-                  <circle cx="14" cy="14" r="12" stroke="var(--electric-cyan)" strokeWidth="1" opacity="0.4"/>
-                  <circle cx="14" cy="14" r="6" stroke="var(--electric-cyan)" strokeWidth="1.5"/>
-                  <circle cx="14" cy="14" r="2" fill="var(--electric-cyan)"/>
+                  <circle cx="14" cy="14" r="12" stroke="var(--electric-cyan)" strokeWidth="1" opacity="0.4" />
+                  <circle cx="14" cy="14" r="6" stroke="var(--electric-cyan)" strokeWidth="1.5" />
+                  <circle cx="14" cy="14" r="2" fill="var(--electric-cyan)" />
                 </svg>
                 <h3>Coral Circuit</h3>
               </div>
-              <p>The ocean conservation platform that adapts, monitors, and proves its impact in real time through NeuroBiorock technology.</p>
+              <p>The ocean conservation platform that adapts, monitors, and proves its impact in real time through Biorock technology.</p>
               <div className="footer-social">
                 {['X', 'In', 'Gh'].map((s, i) => (
                   <a href="#" className="social-link" key={i}>{s}</a>
