@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useMemo, useCallback } from 'react'
+import { useState, useEffect, useRef, useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import {
   NODE_INFO,
@@ -453,12 +453,16 @@ export default function Dashboard() {
               {IMPACT_BREAKDOWN.map((item, i) => (
                 <div className="dash-impact-row" key={i}>
                   <div className="dash-impact-label">{item.label}</div>
-                  <div className="dash-impact-track">
+                  <div
+                    className="dash-impact-track"
+                    role="img"
+                    aria-label={`${item.label}: ${item.pct}% of sponsorship`}
+                  >
                     <div
                       className="dash-impact-fill"
                       style={{
                         width: impactAnimated ? `${item.pct}%` : '0%',
-                        background: `linear-gradient(90deg, ${item.color}, ${item.color}aa)`,
+                        background: item.color,
                         transitionDelay: `${i * 0.15}s`,
                       }}
                     >
@@ -484,12 +488,12 @@ export default function Dashboard() {
             Your sponsorship powers real restoration hardware — scaffolds, sensors, AI compute — tracked in real time.
           </p>
           <div className="dash-cta-buttons">
-            <button className="dash-cta-adopt" id="dash-adopt-btn">
+            <Link to="/adopt" className="dash-cta-adopt" id="dash-adopt-btn">
               Adopt this Node
               <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
                 <path d="M4 9h10m-4-4l4 4-4 4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
-            </button>
+            </Link>
             <Link to="/" className="dash-cta-back">
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
                 <path d="M10 4L6 8l4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />

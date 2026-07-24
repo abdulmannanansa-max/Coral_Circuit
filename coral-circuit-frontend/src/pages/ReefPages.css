@@ -161,6 +161,12 @@
   margin-bottom: 1.5rem;
 }
 
+.filter-bar > label {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 10.5rem;
+}
+
 .filter-pills {
   display: flex;
   flex-wrap: wrap;
@@ -174,6 +180,34 @@
   background: rgba(255,255,255,0.07);
   color: var(--white-90);
   padding: 0.55rem 0.85rem;
+}
+
+.reef-select {
+  width: 100%;
+  min-height: 2.6rem;
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 2.4rem;
+  background-color: #10283d;
+  background-image: linear-gradient(45deg, transparent 50%, var(--electric-cyan) 50%),
+    linear-gradient(135deg, var(--electric-cyan) 50%, transparent 50%);
+  background-position: calc(100% - 1rem) 1.05rem, calc(100% - 0.7rem) 1.05rem;
+  background-size: 0.35rem 0.35rem, 0.35rem 0.35rem;
+  background-repeat: no-repeat;
+  color-scheme: dark;
+}
+
+.reef-select option {
+  background: #10283d;
+  color: var(--white);
+}
+
+.filter-pill:focus-visible,
+.reef-select:focus-visible,
+.reef-button:focus-visible,
+.reef-site-nav a:focus-visible {
+  outline: 2px solid var(--electric-cyan);
+  outline-offset: 3px;
 }
 
 .filter-pill.active {
@@ -422,6 +456,14 @@
 
   .timeline-item {
     grid-template-columns: 1fr;
+  }
+
+  .filter-bar {
+    align-items: stretch;
+  }
+
+  .filter-bar > label {
+    width: 100%;
   }
 }
 
@@ -802,6 +844,10 @@
 
   .reef-page {
     padding-top: 10.5rem;
+  }
+
+  .reef-site-header {
+    max-width: calc(100vw - 2rem);
   }
 
   .bioacoustics-header {

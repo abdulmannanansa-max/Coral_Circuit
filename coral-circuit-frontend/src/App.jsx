@@ -671,7 +671,7 @@ export default function App() {
             <line x1="0" y1="30" x2="600" y2="30" stroke="var(--electric-cyan)" strokeWidth="0.5" opacity="0.15" />
             <circle cx="620" cy="30" r="4" fill="none" stroke="var(--electric-cyan)" strokeWidth="0.5" opacity="0.3" />
             <line x1="640" y1="30" x2="720" y2="30" stroke="var(--electric-cyan)" strokeWidth="0.5" opacity="0.15" />
-            <circle cx="720" cy="30" r="6" fill="var(--electric-cyan)" opacity="0.08" stroke="var(--electric-cyan)" strokeWidth="0.5" opacity="0.3" />
+            <circle cx="720" cy="30" r="6" fill="var(--electric-cyan)" fillOpacity="0.08" stroke="var(--electric-cyan)" strokeWidth="0.5" opacity="0.3" />
             <line x1="740" y1="30" x2="820" y2="30" stroke="var(--electric-cyan)" strokeWidth="0.5" opacity="0.15" />
             <circle cx="840" cy="30" r="4" fill="none" stroke="var(--electric-cyan)" strokeWidth="0.5" opacity="0.3" />
             <line x1="860" y1="30" x2="1440" y2="30" stroke="var(--electric-cyan)" strokeWidth="0.5" opacity="0.15" />
@@ -711,10 +711,10 @@ export default function App() {
                   <li>Digital adoption certificate</li>
                   <li>Community dashboard access</li>
                 </ul>
-                <button className="tier-btn secondary" id="tier-sensor-btn">
+                <Link to="/adopt" className="tier-btn secondary" id="tier-sensor-btn">
                   Get Started
                   <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10m-4-4l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                </button>
+                </Link>
               </div>
 
               {/* Tier 2 — Featured */}
@@ -737,10 +737,10 @@ export default function App() {
                   <li>Bioacoustic waveform access</li>
                   <li>Growth milestone updates</li>
                 </ul>
-                <button className="tier-btn primary" id="tier-node-btn">
+                <Link to="/adopt" className="tier-btn primary" id="tier-node-btn">
                   Adopt Now
                   <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10m-4-4l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                </button>
+                </Link>
               </div>
 
               {/* Tier 3 */}
@@ -763,10 +763,10 @@ export default function App() {
                   <li>Quarterly video updates</li>
                   <li>Name on the buoy plaque</li>
                 </ul>
-                <button className="tier-btn secondary" id="tier-power-btn">
+                <Link to="/adopt" className="tier-btn secondary" id="tier-power-btn">
                   Fund Now
                   <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10m-4-4l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                </button>
+                </Link>
               </div>
             </div>
           </div>
@@ -857,11 +857,11 @@ export default function App() {
               <h2>Ready to Make a <span className="gradient-text">Real Difference</span>?</h2>
               <p>Join the circuit. Your sponsorship powers real restoration hardware, tracked in real time.</p>
               <div className="cta-buttons">
-                <button className="cta-btn-primary" id="final-cta-adopt">
+                <Link to="/adopt" className="cta-btn-primary" id="final-cta-adopt">
                   <span>Adopt a Reef Node</span>
                   <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M4 9h10m-4-4l4 4-4 4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                </button>
-                <button className="cta-btn-secondary" id="final-cta-learn">Learn More</button>
+                </Link>
+                <Link to="/learn" className="cta-btn-secondary" id="final-cta-learn">Learn More</Link>
                 <Link to="/dashboard" className="cta-btn-secondary" id="final-cta-dashboard">Explore the Live Dashboard →</Link>
               </div>
             </div>
